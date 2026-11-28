@@ -17,6 +17,7 @@
 #include <borealis/core/touch/tap_gesture.hpp>
 
 #include "activity/main_activity.hpp"
+#include "activity/local_video_activity.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/dialog_helper.hpp"
 #include "view/custom_button.hpp"
@@ -57,18 +58,38 @@ void MainActivity::onContentAvailable() {
         }
     });
 
+    this->castBtn->setCustomNavigation([this](brls::FocusDirection direction) {
+        if (direction == brls::FocusDirection::RIGHT) {
+            return (brls::View*)this->tabFrame->getActiveTab();
+        } else if (direction == brls::FocusDirection::UP) {
+            return (brls::View*)this->tabFrame->getSidebar();
+        } else if (direction == brls::FocusDirection::DOWN) {
+            return (brls::View*)this->localBtn;
+        }
+        return (brls::View*)nullptr;
+    });
+    this->localBtn->setCustomNavigation([this](brls::FocusDirection direction) {
+        if (direction == brls::FocusDirection::RIGHT) {
+            return (brls::View*)this->tabFrame->getActiveTab();
+        } else if (direction == brls::FocusDirection::UP) {
+            return (brls::View*)this->castBtn;
+        } else if (direction == brls::FocusDirection::DOWN) {
+            return (brls::View*)this->inboxBtn;
+        }
+        return (brls::View*)nullptr;
+    });
     this->inboxBtn->setCustomNavigation([this](brls::FocusDirection direction) {
         if (tabFrame->getSideBarPosition() == AutoTabBarPosition::LEFT) {
             if (direction == brls::FocusDirection::RIGHT) {
                 return (brls::View*)this->tabFrame->getActiveTab();
             } else if (direction == brls::FocusDirection::UP) {
-                return (brls::View*)this->tabFrame->getSidebar();
+                return (brls::View*)this->localBtn;
             }
         } else if (tabFrame->getSideBarPosition() == AutoTabBarPosition::TOP) {
             if (direction == brls::FocusDirection::DOWN) {
                 return (brls::View*)this->tabFrame->getActiveTab();
             } else if (direction == brls::FocusDirection::LEFT) {
-                return (brls::View*)this->tabFrame->getSidebar();
+                return (brls::View*)this->localBtn;
             }
         }
         return (brls::View*)nullptr;
@@ -106,4 +127,16 @@ void MainActivity::onContentAvailable() {
         }
     });
     this->inboxBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->inboxBtn));
+
+    this->castBtn->registerClickAction([](...) -> bool {
+        Intent::openDLNA();
+        return true;
+    });
+    this->castBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->castBtn));
+
+    this->localBtn->registerClickAction([](...) -> bool {
+        brls::Application::pushActivity(new LocalVideoActivity());
+        return true;
+    });
+    this->localBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->localBtn));
 }

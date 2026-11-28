@@ -31,7 +31,7 @@
 
             <Tab label=""
                  fontSize="18"
-                 focusDown="main/inbox"
+                 focusDown="main/cast"
                  icon="@res/svg/ico-mine.svg"
                  iconActivate="@res/svg/ico-mine-activate.svg">
                 <MineTab/>
@@ -45,6 +45,46 @@
                 alignItems="center"
                 positionType="absolute"
                 positionBottom="20">
+            <CustomButton
+                id="main/cast"
+                focusable="true"
+                highlightCornerRadius="50"
+                cornerRadius="50"
+                marginBottom="10"
+                wireframe="false">
+                <brls:Box
+                        axis="column"
+                        alignItems="center">
+                    <SVGImage
+                            width="40"
+                            height="40"
+                            SVG="@res/svg/bpx-svg-sprite-cast.svg"/>
+                    <brls:Label
+                            fontSize="10"
+                            text="@i18n/wiliwili/cast/header"/>
+                </brls:Box>
+            </CustomButton>
+
+            <CustomButton
+                id="main/local"
+                focusable="true"
+                highlightCornerRadius="50"
+                cornerRadius="50"
+                marginBottom="10"
+                wireframe="false">
+                <brls:Box
+                        axis="column"
+                        alignItems="center">
+                    <SVGImage
+                            width="40"
+                            height="40"
+                            SVG="@res/svg/play-circle-video.svg"/>
+                    <brls:Label
+                            fontSize="10"
+                            text="@i18n/wiliwili/local_video/header"/>
+                </brls:Box>
+            </CustomButton>
+
             <CustomButton
                 id="main/inbox"
                 focusable="true"
