@@ -66,6 +66,8 @@ VideoView::VideoView() {
     setTvControlMode(ProgramConfig::instance().getBoolOption(SettingItem::PLAYER_OSD_TV_MODE));
 
     input = brls::Application::getPlatform()->getInputManager();
+    pinchSubscription =
+        brls::Application::pinchEvent.subscribe([this](const brls::PinchStatus& status) { this->onPinch(status); });
 
     this->registerBoolXMLAttribute("allowFullscreen", [this](bool value) {
         this->allowFullscreen = value;
@@ -618,9 +620,27 @@ void VideoView::requestSeeking(int seek, int delay) {
 
 VideoView::~VideoView() {
     brls::Logger::debug("trying delete VideoView...");
+    brls::Application::pinchEvent.unsubscribe(pinchSubscription);
     this->unRegisterMpvEvent();
     APP_E->unsubscribe(customEventSubscribeID);
     brls::Logger::debug("Delete VideoView done");
+}
+
+void VideoView::onPinch(const brls::PinchStatus& status) {
+    if (!status.active) {
+        this->pinchTriggered = false;
+        return;
+    }
+    if (this->pinchTriggered) return;
+
+    // Pinch out to enter fullscreen, pinch in to leave it.
+    if (!this->isFullscreen() && status.scale > 1.25f) {
+        this->pinchTriggered = true;
+        this->setFullScreen(true);
+    } else if (this->isFullscreen() && status.scale < 0.8f) {
+        this->pinchTriggered = true;
+        this->setFullScreen(false);
+    }
 }
 
 void VideoView::draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,

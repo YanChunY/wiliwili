@@ -302,6 +302,9 @@ private:
     unsigned int bangumiSeasonId = 0;
     MPVEvent::Subscription eventSubscribeID;
     CustomEvent::Subscription customEventSubscribeID;
+    brls::Event<brls::PinchStatus>::Subscription pinchSubscription;
+    bool pinchTriggered = false;
+    void onPinch(const brls::PinchStatus& status);
     std::function<void()> customToggleAction = nullptr;
     brls::ActionListener seasonAction = nullptr;
     brls::InputManager* input;

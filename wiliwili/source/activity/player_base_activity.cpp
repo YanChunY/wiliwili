@@ -7,6 +7,7 @@
 #include <borealis/core/touch/tap_gesture.hpp>
 #include <borealis/views/applet_frame.hpp>
 #include <borealis/views/dialog.hpp>
+#include <borealis/views/scrolling_frame.hpp>
 
 #include "activity/player_activity.hpp"
 #include "fragment/player_collection.hpp"
@@ -197,9 +198,56 @@ private:
 
 /// BasePlayerActivity
 
+static void setupPortraitPlayerLayout(brls::AppletFrame* appletFrame, VideoView* video) {
+    auto* root = dynamic_cast<brls::Box*>(appletFrame->getContentView());
+    if (!root || root->getView("player/portrait/scroll")) return;
+
+    auto* left  = dynamic_cast<brls::Box*>(root->getView("video_detail_left_box"));
+    auto* right = dynamic_cast<brls::Box*>(root->getView("video_detail_right_box"));
+    if (!left || !right) return;
+
+    root->removeView(left, false);
+    root->removeView(right, false);
+
+    auto* scroll = new brls::ScrollingFrame();
+    scroll->setId("player/portrait/scroll");
+    scroll->setGrow(1);
+    scroll->setWidthPercentage(100);
+    scroll->setHeightPercentage(100);
+
+    auto* column = new brls::Box();
+    column->setAxis(brls::Axis::COLUMN);
+    column->setWidthPercentage(100);
+    column->setHeight(brls::View::AUTO);
+
+    float width = brls::Application::contentWidth - 20;
+    left->setWidth(width);
+    left->setHeight(brls::View::AUTO);
+    left->setGrow(0);
+
+    video->setWidthPercentage(100);
+    video->setHeight(width * 9.0f / 16.0f);
+    video->setGrow(0);
+
+    // Give the comment list a fixed viewport below the video; the outer
+    // ScrollingFrame provides the vertical swipe between video, info and comments.
+    right->setWidthPercentage(100);
+    right->setHeight(800);
+    right->setGrow(0);
+
+    column->addView(left);
+    column->addView(right);
+    scroll->addView(column);
+    root->setAxis(brls::Axis::COLUMN);
+    root->addView(scroll);
+}
+
 void BasePlayerActivity::onContentAvailable() { this->setCommonData(); }
 
 void BasePlayerActivity::setCommonData() {
+    if (brls::Application::SCREEN_ROTATION == 90 || brls::Application::SCREEN_ROTATION == 270)
+        setupPortraitPlayerLayout(appletFrame, video);
+
     // 视频评论
     recyclingGrid->registerCell("Cell", []() { return VideoComment::create(); });
 

@@ -50,6 +50,7 @@ brls::GestureState OsdGestureRecognizer::recognitionLoop(brls::TouchState touch,
     }
 
     if (!enabled || phase == brls::TouchPhase::NONE) return brls::GestureState::FAILED;
+    if (brls::Application::PINCHING) return brls::GestureState::FAILED;
 
     // If not first touch frame and state is
     // INTERRUPTED or FAILED, stop recognition
