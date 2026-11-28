@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <cstdlib>
+
 #include "bilibili/util/json.hpp"
 #include "user_result.h"
 #include "home_result.h"
@@ -63,12 +65,37 @@ inline void from_json(const nlohmann::json& nlohmann_json_j, DynamicListResultWr
 
 class DynamicUpResult {
 public:
-    bool has_update;
+    bool has_update{false};
     std::string face;
     std::string uname;
-    uint64_t mid;
+    uint64_t mid{0};
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(DynamicUpResult, has_update, face, uname, mid);
+inline void to_json(nlohmann::json& nlohmann_json_j, const DynamicUpResult& nlohmann_json_t) {
+    NLOHMANN_JSON_EXPAND(NLOHMANN_JSON_PASTE(NLOHMANN_JSON_TO, has_update, face, uname, mid));
+}
+inline void from_json(const nlohmann::json& nlohmann_json_j, DynamicUpResult& nlohmann_json_t) {
+    // The uplist API used to return mid as a number and now returns it as a string.
+    // Accept both for compatibility with servers and older cached responses.
+    if (nlohmann_json_j.contains("has_update") && nlohmann_json_j.at("has_update").is_boolean()) {
+        nlohmann_json_t.has_update = nlohmann_json_j.at("has_update").get<bool>();
+    }
+    if (nlohmann_json_j.contains("face") && nlohmann_json_j.at("face").is_string()) {
+        nlohmann_json_t.face = nlohmann_json_j.at("face").get<std::string>();
+    }
+    if (nlohmann_json_j.contains("uname") && nlohmann_json_j.at("uname").is_string()) {
+        nlohmann_json_t.uname = nlohmann_json_j.at("uname").get<std::string>();
+    }
+    if (nlohmann_json_j.contains("mid")) {
+        const auto& mid_json = nlohmann_json_j.at("mid");
+        if (mid_json.is_number_unsigned()) {
+            nlohmann_json_t.mid = mid_json.get<uint64_t>();
+        } else if (mid_json.is_number_integer()) {
+            nlohmann_json_t.mid = static_cast<uint64_t>(mid_json.get<int64_t>());
+        } else if (mid_json.is_string()) {
+            nlohmann_json_t.mid = std::strtoull(mid_json.get_ref<const std::string&>().c_str(), nullptr, 10);
+        }
+    }
+}
 
 typedef std::vector<DynamicUpResult> DynamicUpListResult;
 
