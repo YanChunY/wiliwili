@@ -320,6 +320,7 @@ ProgramConfig::ProgramConfig(const ProgramConfig& conf) {
     this->refreshToken  = conf.refreshToken;
     this->searchHistory = conf.searchHistory;
     this->seasonCustom  = conf.seasonCustom;
+    this->accounts      = conf.accounts;
 }
 
 void ProgramConfig::setProgramConfig(const ProgramConfig& conf) {
@@ -330,6 +331,7 @@ void ProgramConfig::setProgramConfig(const ProgramConfig& conf) {
     this->refreshToken  = conf.refreshToken;
     this->searchHistory = conf.searchHistory;
     this->seasonCustom  = conf.seasonCustom;
+    this->accounts      = conf.accounts;
     brls::Logger::info("setting: {}", conf.setting.dump());
 }
 
@@ -420,6 +422,41 @@ std::string ProgramConfig::getUuID() {
 }
 
 bool ProgramConfig::hasLoginInfo() { return !getUserID().empty() && (getUserID() != "0") && !getCSRF().empty(); }
+
+void ProgramConfig::saveCurrentAccount(const std::string& name, const std::string& face, uint64_t mid) {
+    if (!hasLoginInfo()) return;
+
+    std::string id = mid == 0 ? getUserID() : std::to_string(mid);
+    if (id.empty() || id == "0") return;
+
+    for (auto& account : accounts) {
+        if (account.mid == id) {
+            account.name         = name;
+            account.face         = face;
+            account.cookie       = cookie;
+            account.refreshToken = refreshToken;
+            save();
+            return;
+        }
+    }
+
+    AccountProfile account;
+    account.mid          = id;
+    account.name         = name;
+    account.face         = face;
+    account.cookie       = cookie;
+    account.refreshToken = refreshToken;
+    accounts.push_back(account);
+    save();
+}
+
+bool ProgramConfig::activateAccount(size_t index) {
+    if (index >= accounts.size()) return false;
+    cookie       = accounts[index].cookie;
+    refreshToken = accounts[index].refreshToken;
+    save();
+    return true;
+}
 
 std::string ProgramConfig::getClientID() {
     if (this->client.empty()) {

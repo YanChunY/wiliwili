@@ -2,9 +2,13 @@
 // Created by fang on 2022/6/9.
 //
 
+#include <algorithm>
 #include <borealis/core/thread.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
+#include <borealis/views/cells/cell_detail.hpp>
 #include <borealis/views/dialog.hpp>
+#include <borealis/views/label.hpp>
+#include <borealis/views/scrolling_frame.hpp>
 
 #include "fragment/mine_tab.hpp"
 #include "fragment/mine_qr_login.hpp"
@@ -142,31 +146,95 @@ void MineTab::onUserNotLogin() {
     });
 }
 
+void MineTab::showAccountDialog() {
+    auto& config        = ProgramConfig::instance();
+    auto accounts       = config.getAccounts();
+    std::string current = config.getUserID();
+
+    float width   = std::min(800.0f, brls::Application::contentWidth - 40);
+    auto* content = new brls::Box();
+    content->setAxis(brls::Axis::COLUMN);
+    content->setWidth(width);
+    content->setHeight(470);
+
+    auto* scroll = new brls::ScrollingFrame();
+    scroll->setWidth(width - 20);
+    scroll->setHeight(390);
+    auto* list = new brls::Box();
+    list->setAxis(brls::Axis::COLUMN);
+    list->setWidthPercentage(100);
+    list->setHeight(brls::View::AUTO);
+    scroll->addView(list);
+    content->addView(scroll);
+
+    auto* dialog = new brls::Dialog(content);
+
+    if (accounts.empty()) {
+        auto* label = new brls::Label();
+        label->setWidth(width - 40);
+        label->setHeight(80);
+        label->setFontSize(18);
+        label->setTextColor(brls::Application::getTheme()["font/grey"]);
+        label->setText("wiliwili/mine/login/empty"_i18n);
+        list->addView(label);
+    } else {
+        for (size_t i = 0; i < accounts.size(); i++) {
+            auto* cell = new brls::DetailCell();
+            cell->setText(accounts[i].name.empty() ? accounts[i].mid : accounts[i].name);
+            cell->setDetailText(accounts[i].mid == current ? "wiliwili/mine/login/current"_i18n : accounts[i].mid);
+            cell->registerClickAction([this, dialog, i](...) -> bool {
+                dialog->close([this, i]() { this->switchAccount(i); });
+                return true;
+            });
+            list->addView(cell);
+        }
+    }
+
+    dialog->addButton("wiliwili/mine/login/add"_i18n,
+                      [this, dialog]() { dialog->close([this]() { this->startQrLogin(); }); });
+    dialog->addButton("wiliwili/mine/login/logout"_i18n, []() {
+        ProgramConfig::instance().setCookie({});
+        brls::Application::getPlatform()->exitToHomeMode(false);
+        Application::quit();
+    });
+    dialog->addButton("hints/cancel"_i18n, []() {});
+    dialog->open();
+}
+
+void MineTab::switchAccount(size_t index) {
+    auto& accounts = ProgramConfig::instance().getAccounts();
+    if (index >= accounts.size() || accounts[index].cookie.empty()) return;
+
+    if (!ProgramConfig::instance().activateAccount(index)) return;
+
+    bilibili::HTTP::COOKIES = cpr::Cookies{false};
+    for (const auto& [key, value] : accounts[index].cookie) {
+        bilibili::HTTP::COOKIES.emplace_back({key, value});
+    }
+    bilibili::HTTP::HEADERS["cookie"] = bilibili::HTTP::getEncodedCookie(bilibili::HTTP::COOKIES);
+
+    this->loginCb.fire(bilibili::LoginInfo::SUCCESS);
+    brls::Application::notify("wiliwili/mine/login/switched"_i18n);
+}
+
+void MineTab::startQrLogin() {
+    ProgramConfig::instance().setCookie({});
+    bilibili::HTTP::COOKIES = cpr::Cookies{false};
+    bilibili::HTTP::HEADERS.erase("cookie");
+    this->onUserNotLogin();
+
+    auto* qrDialog = new brls::Dialog(MineQrLogin::create(this->loginCb));
+    qrDialog->addButton("hints/cancel"_i18n, []() {});
+    qrDialog->open();
+}
+
 void MineTab::onUserInfo(const bilibili::UserResult& data) {
+    ProgramConfig::instance().saveCurrentAccount(data.name, data.face, data.mid);
+
     boxGotoUserSpace->registerAction(
         "hints/ok"_i18n, BUTTON_A,
         [this](View*) -> bool {
-            auto dialog = new brls::Dialog("wiliwili/mine/login/account"_i18n);
-            dialog->addButton("hints/cancel"_i18n, []() {});
-            dialog->addButton("wiliwili/mine/login/switch"_i18n, [this, dialog]() {
-                dialog->close([this]() {
-                    // Drop both the persisted cookie and the in-memory HTTP cookie.
-                    ProgramConfig::instance().setCookie({});
-                    bilibili::HTTP::COOKIES = cpr::Cookies{false};
-                    bilibili::HTTP::HEADERS.erase("cookie");
-                    this->onUserNotLogin();
-
-                    auto* qrDialog = new brls::Dialog(MineQrLogin::create(this->loginCb));
-                    qrDialog->addButton("hints/cancel"_i18n, []() {});
-                    qrDialog->open();
-                });
-            });
-            dialog->addButton("wiliwili/mine/login/logout"_i18n, []() {
-                ProgramConfig::instance().setCookie({});
-                brls::Application::getPlatform()->exitToHomeMode(false);
-                Application::quit();
-            });
-            dialog->open();
+            this->showAccountDialog();
             return true;
         },
         false, false, SOUND_CLICK);

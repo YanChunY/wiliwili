@@ -20,6 +20,17 @@ const std::string secondaryDNSStr = "1.1.1.1";
 #endif
 
 typedef std::map<std::string, std::string> Cookie;
+
+class AccountProfile {
+public:
+    std::string mid;
+    std::string name;
+    std::string face;
+    Cookie cookie;
+    std::string refreshToken;
+};
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(AccountProfile, mid, name, face, cookie, refreshToken);
+
 constexpr uint32_t MINIMUM_WINDOW_WIDTH  = 480;
 constexpr uint32_t MINIMUM_WINDOW_HEIGHT = 270;
 
@@ -209,6 +220,14 @@ public:
     std::string getUuID();
     bool hasLoginInfo();
 
+    /// Save or update the currently logged-in account in the local account list.
+    void saveCurrentAccount(const std::string& name, const std::string& face, uint64_t mid);
+
+    /// Make a saved account the active one.
+    bool activateAccount(size_t index);
+
+    const std::vector<AccountProfile>& getAccounts() const { return accounts; }
+
     // Google Analytics ID
     std::string getClientID();
 
@@ -298,6 +317,7 @@ public:
     std::vector<CustomTheme> customThemes;
     Cookie cookie = {};
     std::string refreshToken;
+    std::vector<AccountProfile> accounts;
     nlohmann::json setting;
     std::string client;
     std::string device;
@@ -311,7 +331,7 @@ public:
 };
 
 inline void to_json(nlohmann::json& nlohmann_json_j, const ProgramConfig& nlohmann_json_t) {
-    NLOHMANN_JSON_EXPAND(NLOHMANN_JSON_PASTE(NLOHMANN_JSON_TO, cookie, refreshToken, setting, client, device,
+    NLOHMANN_JSON_EXPAND(NLOHMANN_JSON_PASTE(NLOHMANN_JSON_TO, cookie, refreshToken, accounts, setting, client, device,
                                              searchHistory, seasonCustom));
 }
 
@@ -329,6 +349,8 @@ inline void from_json(const nlohmann::json& nlohmann_json_j, ProgramConfig& nloh
         nlohmann_json_j.at("device").get_to(nlohmann_json_t.device);
     if (nlohmann_json_j.contains("refreshToken") && nlohmann_json_j.at("refreshToken").is_string())
         nlohmann_json_j.at("refreshToken").get_to(nlohmann_json_t.refreshToken);
+    if (nlohmann_json_j.contains("accounts") && nlohmann_json_j.at("accounts").is_array())
+        nlohmann_json_j.at("accounts").get_to(nlohmann_json_t.accounts);
 }
 
 class Register {

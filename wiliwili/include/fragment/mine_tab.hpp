@@ -41,6 +41,12 @@ public:
 
     static View* create();
 
+    void showAccountDialog();
+
+    void switchAccount(size_t index);
+
+    void startQrLogin();
+
 private:
     BRLS_BIND(AutoTabFrame, tabFrame, "mine/tab/frame");
     BRLS_BIND(brls::Box, boxGotoUserSpace, "user_home/goto_userspace");
