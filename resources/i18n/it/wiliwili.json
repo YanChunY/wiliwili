@@ -233,6 +233,11 @@
       "tab": "Cinema"
     }
   },
+  "local_video": {
+    "header": "Video locali",
+    "path": "Cartella video: {}",
+    "empty": "Nessun video trovato\nMetti i video in: {}"
+  },
   "dynamic": {
     "detail": "Dettaglio attività",
     "video": "Video",

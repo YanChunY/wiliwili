@@ -11,6 +11,7 @@ namespace brls {
 class RadioCell;
 class BooleanCell;
 class InputCell;
+class DetailCell;
 class Label;
 }  // namespace brls
 
@@ -41,6 +42,7 @@ private:
     BRLS_BIND(brls::RadioCell, btnOpenConfig, "tools/config_dir");
     BRLS_BIND(brls::RadioCell, btnVibrationTest, "tools/vibration_test");
     BRLS_BIND(brls::RadioCell, btnDLNA, "tools/dlna");
+    BRLS_BIND(brls::DetailCell, btnLocalVideo, "tools/local_video");
     BRLS_BIND(brls::BooleanCell, btnTls, "setting/network/tls");
     BRLS_BIND(brls::BooleanCell, btnProxy, "setting/network/proxy");
     BRLS_BIND(brls::InputCell, btnProxyInput, "setting/network/input");

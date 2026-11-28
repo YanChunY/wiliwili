@@ -233,6 +233,11 @@
       "tab": "影视"
     }
   },
+  "local_video": {
+    "header": "本地视频",
+    "path": "视频目录: {}",
+    "empty": "没有找到视频文件\n请把视频放到: {}"
+  },
   "dynamic": {
     "detail": "动态详情",
     "video": "视频",

@@ -233,6 +233,11 @@
       "tab": "影視"
     }
   },
+  "local_video": {
+    "header": "本地影片",
+    "path": "影片目錄: {}",
+    "empty": "沒有找到影片檔案\n請把影片放到: {}"
+  },
   "dynamic": {
     "detail": "動態詳情",
     "video": "影片",

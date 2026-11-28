@@ -233,6 +233,11 @@
       "tab": "Cinema"
     }
   },
+  "local_video": {
+    "header": "Local video",
+    "path": "Video folder: {}",
+    "empty": "No video files found\nPut videos in: {}"
+  },
   "dynamic": {
     "detail": "Activity detail",
     "video": "Video",

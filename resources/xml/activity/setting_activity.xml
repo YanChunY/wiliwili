@@ -381,6 +381,10 @@
                                 id="tools/dlna"
                                 title="@i18n/wiliwili/setting/tools/others/dlna"/>
 
+                        <brls:DetailCell
+                                id="tools/local_video"
+                                title="@i18n/wiliwili/local_video/header"/>
+
                         <brls:RadioCell
                                 id="tools/config_dir"
                                 title="@i18n/wiliwili/setting/tools/others/config"/>

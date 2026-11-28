@@ -9,12 +9,14 @@
 #include <borealis/views/applet_frame.hpp>
 #include <borealis/views/dialog.hpp>
 #include <borealis/views/cells/cell_bool.hpp>
+#include <borealis/views/cells/cell_detail.hpp>
 #include <borealis/views/cells/cell_input.hpp>
 
 #include "bilibili.h"
 #include "activity/setting_activity.hpp"
 #include "activity/search_activity_tv.hpp"
 #include "activity/hint_activity.hpp"
+#include "activity/local_video_activity.hpp"
 #include "fragment/setting_network.hpp"
 #include "fragment/test_rumble.hpp"
 #include "utils/config_helper.hpp"
@@ -187,6 +189,12 @@ void SettingActivity::onContentAvailable() {
 
     btnDLNA->registerClickAction([](...) -> bool {
         Intent::openDLNA();
+        return true;
+    });
+
+    btnLocalVideo->setDetailText(LocalVideoActivity::getVideoDir());
+    btnLocalVideo->registerClickAction([](...) -> bool {
+        brls::Application::pushActivity(new LocalVideoActivity());
         return true;
     });
 

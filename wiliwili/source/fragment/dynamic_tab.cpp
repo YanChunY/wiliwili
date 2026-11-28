@@ -209,9 +209,11 @@ DynamicTab::DynamicTab() {
     if (brls::Application::SCREEN_ROTATION == 90 || brls::Application::SCREEN_ROTATION == 270) {
         // In portrait mode keep the UP list narrow and use a single large
         // column for the video feed, similar to the phone client.
-        upRecyclingGrid->setWidth(190);
+        upRecyclingGrid->setWidth(150);
+        videoRecyclingGrid->setPaddingLeft(10);
+        videoRecyclingGrid->setPaddingRight(10);
         videoRecyclingGrid->spanCount          = 1;
-        videoRecyclingGrid->estimatedRowHeight = 480;
+        videoRecyclingGrid->estimatedRowHeight = 520;
     }
 
     // 初始化左侧Up主列表

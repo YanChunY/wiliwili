@@ -1,0 +1,54 @@
+<brls:AppletFrame
+        headerHidden="true"
+        footerHidden="false">
+    <brls:Box
+            width="100%"
+            height="100%"
+            axis="column"
+            backgroundColor="@theme/brls/background">
+
+        <brls:Box
+                width="100%"
+                height="76"
+                axis="column"
+                paddingLeft="30"
+                paddingRight="60"
+                paddingTop="12">
+            <brls:Label
+                    width="auto"
+                    height="auto"
+                    fontSize="24"
+                    text="@i18n/wiliwili/local_video/header"/>
+            <brls:Label
+                    id="local/video/path"
+                    width="100%"
+                    height="auto"
+                    marginTop="6"
+                    fontSize="14"
+                    singleLine="true"
+                    textColor="@theme/font/grey"
+                    text=""/>
+        </brls:Box>
+
+        <ButtonClose
+                id="button/close"
+                focusable="true"
+                positionType="absolute"
+                positionTop="10"
+                positionRight="10"/>
+
+        <brls:ScrollingFrame
+                id="local/video/scroll"
+                width="100%"
+                grow="1">
+            <brls:Box
+                    id="local/video/list"
+                    width="100%"
+                    height="auto"
+                    axis="column"
+                    paddingLeft="30"
+                    paddingRight="30"
+                    paddingBottom="30"/>
+        </brls:ScrollingFrame>
+    </brls:Box>
+</brls:AppletFrame>
