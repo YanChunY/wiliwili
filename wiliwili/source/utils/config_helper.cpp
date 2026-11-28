@@ -440,7 +440,7 @@ void ProgramConfig::saveCurrentAccount(const std::string& name, const std::strin
         }
     }
 
-    AccountProfile account;
+    BiliAccount account;
     account.mid          = id;
     account.name         = name;
     account.face         = face;

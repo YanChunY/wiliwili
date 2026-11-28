@@ -21,7 +21,7 @@ const std::string secondaryDNSStr = "1.1.1.1";
 
 typedef std::map<std::string, std::string> Cookie;
 
-class AccountProfile {
+class BiliAccount {
 public:
     std::string mid;
     std::string name;
@@ -29,7 +29,7 @@ public:
     Cookie cookie;
     std::string refreshToken;
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(AccountProfile, mid, name, face, cookie, refreshToken);
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(BiliAccount, mid, name, face, cookie, refreshToken);
 
 constexpr uint32_t MINIMUM_WINDOW_WIDTH  = 480;
 constexpr uint32_t MINIMUM_WINDOW_HEIGHT = 270;
@@ -226,7 +226,7 @@ public:
     /// Make a saved account the active one.
     bool activateAccount(size_t index);
 
-    const std::vector<AccountProfile>& getAccounts() const { return accounts; }
+    const std::vector<BiliAccount>& getAccounts() const { return accounts; }
 
     // Google Analytics ID
     std::string getClientID();
@@ -317,7 +317,7 @@ public:
     std::vector<CustomTheme> customThemes;
     Cookie cookie = {};
     std::string refreshToken;
-    std::vector<AccountProfile> accounts;
+    std::vector<BiliAccount> accounts;
     nlohmann::json setting;
     std::string client;
     std::string device;
