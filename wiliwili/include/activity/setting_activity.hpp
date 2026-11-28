@@ -48,6 +48,7 @@ private:
     BRLS_BIND(BiliSelectorCell, selectorTheme, "setting/ui/theme");
     BRLS_BIND(BiliSelectorCell, selectorCustomTheme, "setting/custom/theme");
     BRLS_BIND(BiliSelectorCell, selectorUIScale, "setting/ui/scale");
+    BRLS_BIND(BiliSelectorCell, selectorScreenRotation, "setting/ui/portrait");
     BRLS_BIND(BiliSelectorCell, selectorTexture, "setting/image/texture");
     BRLS_BIND(BiliSelectorCell, selectorThreads, "setting/image/threads");
     BRLS_BIND(BiliSelectorCell, selectorKeymap, "setting/keymap");

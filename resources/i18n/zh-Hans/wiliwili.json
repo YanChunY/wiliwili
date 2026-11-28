@@ -83,6 +83,11 @@
           "900p": "适合大屏幕",
           "1080p": "适合超大屏幕"
         },
+        "portrait": {
+          "header": "全局竖屏 (需要重启)",
+          "clockwise": "竖屏（顺时针）",
+          "counterclockwise": "竖屏（逆时针）"
+        },
         "language": {
           "header": "语言 (需要重启)",
           "auto": "跟随系统",

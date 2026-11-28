@@ -83,6 +83,11 @@
           "900p": "900p",
           "1080p": "1080p"
         },
+        "portrait": {
+          "header": "Verticale globale (richiede riavvio)",
+          "clockwise": "Verticale (senso orario)",
+          "counterclockwise": "Verticale (senso antiorario)"
+        },
         "language": {
           "header": "Lingua (riavvio richiesto)",
           "auto": "Automatico",

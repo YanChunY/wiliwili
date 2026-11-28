@@ -35,8 +35,9 @@ enum class SettingItem {
     APP_THEME,      // 深浅主题色
     APP_LANG,       // 应用语言
     APP_RESOURCES,  // 自定义界面布局
-    APP_UI_SCALE,   // 界面缩放
-    APP_SWAP_ABXY,  // A-B 交换 和 X-Y 交换
+    APP_UI_SCALE,        // 界面缩放
+    APP_SCREEN_ROTATION, // 全局竖屏 (0 关闭, 90 顺时针, 270 逆时针)
+    APP_SWAP_ABXY,       // A-B 交换 和 X-Y 交换
     SCROLL_SPEED,   // 列表滑动速度
     HISTORY_REPORT,
     PLAYER_AUTO_PLAY, // 进入详情页自动播放

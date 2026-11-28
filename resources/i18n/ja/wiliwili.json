@@ -83,6 +83,11 @@
           "900p": "900p",
           "1080p": "1080p"
         },
+        "portrait": {
+          "header": "全画面縦向き（要再起動）",
+          "clockwise": "縦向き（時計回り）",
+          "counterclockwise": "縦向き（反時計回り）"
+        },
         "language": {
           "header": "言語 (再起動が必要です)",
           "auto": "自動",

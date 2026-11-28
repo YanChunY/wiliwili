@@ -83,6 +83,11 @@
           "900p": "適合大荧幕",
           "1080p": "適合超大荧幕"
         },
+        "portrait": {
+          "header": "全域直式 (需要重新啟動)",
+          "clockwise": "直式（順時針）",
+          "counterclockwise": "直式（逆時針）"
+        },
         "language": {
           "header": "語言 (需要重啟)",
           "auto": "跟隨系統",

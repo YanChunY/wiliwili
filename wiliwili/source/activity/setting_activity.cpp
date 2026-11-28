@@ -496,6 +496,27 @@ void SettingActivity::onContentAvailable() {
                               return true;
                           });
 
+    /// Global portrait mode
+#if defined(BOREALIS_USE_DEKO3D) || defined(BOREALIS_USE_D3D11) || defined(PS4)
+    // These renderers present the video directly to the screen and cannot
+    // rotate the video quad together with the UI.
+    selectorScreenRotation->setVisibility(brls::Visibility::GONE);
+#else
+    static int rotationIndex = conf.getIntOptionIndex(SettingItem::APP_SCREEN_ROTATION);
+    selectorScreenRotation->init(
+        "wiliwili/setting/app/others/portrait/header"_i18n,
+        {"hints/off"_i18n, "wiliwili/setting/app/others/portrait/clockwise"_i18n,
+         "wiliwili/setting/app/others/portrait/counterclockwise"_i18n},
+        rotationIndex, [](int data) {
+            if (rotationIndex == data) return false;
+            rotationIndex   = data;
+            auto optionData = ProgramConfig::instance().getOptionData(SettingItem::APP_SCREEN_ROTATION);
+            ProgramConfig::instance().setSettingItem(SettingItem::APP_SCREEN_ROTATION, optionData.rawOptionList[data]);
+            DialogHelper::quitApp();
+            return true;
+        });
+#endif
+
     /// App Keymap
 #if !defined(__SWITCH__) && !defined(__PSV__) && !defined(PS4)
     static int keyIndex = conf.getStringOptionIndex(SettingItem::KEYMAP);

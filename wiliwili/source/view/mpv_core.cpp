@@ -768,6 +768,22 @@ void MPVCore::setFrameSize(brls::Rect r) {
     vertices[15] = new_min_x;
     vertices[16] = new_min_y;
 
+    // The UI is rotated by NanoVG, but the video is drawn directly with OpenGL and
+    // therefore has to rotate its quad as well.
+    if (brls::Application::SCREEN_ROTATION == 90 || brls::Application::SCREEN_ROTATION == 270) {
+        for (int i = 0; i < 20; i += 5) {
+            float x = vertices[i];
+            float y = vertices[i + 1];
+            if (brls::Application::SCREEN_ROTATION == 90) {
+                vertices[i]     = y;
+                vertices[i + 1] = -x;
+            } else {
+                vertices[i]     = -y;
+                vertices[i + 1] = x;
+            }
+        }
+    }
+
     glBindBuffer(GL_ARRAY_BUFFER, this->shader.vbo);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 

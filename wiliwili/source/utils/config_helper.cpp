@@ -284,6 +284,7 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::DEACTIVATED_FPS, {"deactivated_fps", {}, {}, 0}},
     {SettingItem::DLNA_PORT, {"dlna_port", {}, {}, 0}},
     {SettingItem::PLAYER_STRATEGY, {"player_strategy", {"rcmd", "next", "loop", "single"}, {0, 1, 2, 3}, 0}},
+    {SettingItem::APP_SCREEN_ROTATION, {"app_screen_rotation", {"0", "90", "270"}, {0, 90, 270}, 0}},
     {SettingItem::PLAYER_ROTATE, {"player_rotate", {"0", "90", "180", "270"}, {0, 90, 180, 270}, 0}},
     {SettingItem::PLAYER_BRIGHTNESS, {"player_brightness", {}, {}, 0}},
     {SettingItem::PLAYER_CONTRAST, {"player_contrast", {}, {}, 0}},
@@ -553,6 +554,15 @@ void ProgramConfig::load() {
         brls::Application::ORIGINAL_WINDOW_WIDTH  = WILI_WINDOW_WIDTH_DEFAULT;
         brls::Application::ORIGINAL_WINDOW_HEIGHT = WILI_WINDOW_HEIGHT_DEFAULT;
     }
+
+    // 初始化全局竖屏
+#if defined(BOREALIS_USE_DEKO3D) || defined(BOREALIS_USE_D3D11) || defined(PS4)
+    brls::Application::SCREEN_ROTATION = 0;
+#else
+    int rotationIndex = getIntOptionIndex(SettingItem::APP_SCREEN_ROTATION);
+    int rotation      = getOptionData(SettingItem::APP_SCREEN_ROTATION).rawOptionList[rotationIndex];
+    brls::Application::SCREEN_ROTATION = (rotation == 90 || rotation == 270) ? rotation : 0;
+#endif
 
     // 初始化视频清晰度最高限制
     VideoDetail::landscapeQualityMax = getSettingItem(SettingItem::VIDEO_QUALITY_LANDSCAPE_MAX,

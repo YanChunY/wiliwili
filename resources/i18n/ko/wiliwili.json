@@ -83,6 +83,11 @@
           "900p": "900p",
           "1080p": "1080p"
         },
+        "portrait": {
+          "header": "전체 세로 모드 (재시작 필요)",
+          "clockwise": "세로 (시계 방향)",
+          "counterclockwise": "세로 (반시계 방향)"
+        },
         "language": {
           "header": "언어 (재시작 필요)",
           "auto": "자동",

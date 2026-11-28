@@ -152,6 +152,9 @@
                             <SelectorCell
                                     id="setting/ui/scale"/>
 
+                            <SelectorCell
+                                    id="setting/ui/portrait"/>
+
                         </brls:Box>
                         <brls:Header
                                 width="auto"
