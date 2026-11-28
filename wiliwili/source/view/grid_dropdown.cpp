@@ -104,7 +104,7 @@ BaseDropdown::BaseDropdown(const std::string& title, ValueSelectedEvent::Callbac
     });
     this->cancel->addGestureRecognizer(new brls::TapGestureRecognizer(this->cancel));
 
-    this->setWidth(brls::Application::ORIGINAL_WINDOW_WIDTH);
+    this->setWidth(brls::Application::contentWidth);
 }
 
 RecyclingGrid* BaseDropdown::getRecyclingList() { return recycler; }

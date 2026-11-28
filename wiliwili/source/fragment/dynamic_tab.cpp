@@ -206,6 +206,14 @@ DynamicTab::DynamicTab() {
     this->inflateFromXMLRes("xml/fragment/dynamic_tab.xml");
     brls::Logger::debug("Fragment DynamicTab: create");
 
+    if (brls::Application::SCREEN_ROTATION == 90 || brls::Application::SCREEN_ROTATION == 270) {
+        // In portrait mode keep the UP list narrow and use a single large
+        // column for the video feed, similar to the phone client.
+        upRecyclingGrid->setWidth(190);
+        videoRecyclingGrid->spanCount          = 1;
+        videoRecyclingGrid->estimatedRowHeight = 480;
+    }
+
     // 初始化左侧Up主列表
     upRecyclingGrid->registerCell("Cell", []() { return DynamicUserInfoView::create(); });
     upRecyclingGrid->registerCell("CellAll",

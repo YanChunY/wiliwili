@@ -201,7 +201,7 @@ void Register::initCustomTheme() {
 void Register::initCustomStyle() {
     // Add custom values to the style
     brls::getStyle().addMetric("brls/animations/highlight", 200);
-    brls::getStyle().addMetric("wiliwili/window/width", brls::Application::ORIGINAL_WINDOW_WIDTH);
+    brls::getStyle().addMetric("wiliwili/window/width", (float)brls::Application::contentWidth);
 
     if (brls::Application::ORIGINAL_WINDOW_HEIGHT == 544) {
         brls::getStyle().addMetric("wiliwili/grid/span/5", 4);
@@ -254,5 +254,15 @@ void Register::initCustomStyle() {
         brls::getStyle().addMetric("wiliwili/mine/type", 16);
         brls::getStyle().addMetric("wiliwili/setting/about/bottom", 50);
         brls::getStyle().addMetric("wiliwili/dynamic/video/card/padding", 20);
+    }
+
+    if (brls::Application::SCREEN_ROTATION == 90 || brls::Application::SCREEN_ROTATION == 270) {
+        // Portrait UI has much less horizontal room. Use fewer columns and let
+        // the player use the full content width.
+        brls::getStyle().addMetric("wiliwili/grid/span/5", 2);
+        brls::getStyle().addMetric("wiliwili/grid/span/4", 2);
+        brls::getStyle().addMetric("wiliwili/grid/span/3", 2);
+        brls::getStyle().addMetric("wiliwili/grid/span/2", 2);
+        brls::getStyle().addMetric("wiliwili/player/width", (float)brls::Application::contentWidth - 20);
     }
 }
