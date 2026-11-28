@@ -153,8 +153,8 @@ void MineTab::onUserInfo(const bilibili::UserResult& data) {
                     // Drop both the persisted cookie and the in-memory HTTP cookie.
                     ProgramConfig::instance().setCookie({});
                     BILI::cookies.clear();
-                    HTTP::COOKIES.clear();
-                    HTTP::HEADERS.erase("cookie");
+                    bilibili::HTTP::COOKIES.clear();
+                    bilibili::HTTP::HEADERS.erase("cookie");
                     this->onUserNotLogin();
 
                     auto* qrDialog = new brls::Dialog(MineQrLogin::create(this->loginCb));
