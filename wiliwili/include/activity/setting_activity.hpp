@@ -43,6 +43,7 @@ private:
     BRLS_BIND(brls::RadioCell, btnVibrationTest, "tools/vibration_test");
     BRLS_BIND(brls::RadioCell, btnDLNA, "tools/dlna");
     BRLS_BIND(brls::DetailCell, btnLocalVideo, "tools/local_video");
+    BRLS_BIND(brls::DetailCell, btnCookie, "tools/cookie");
     BRLS_BIND(brls::BooleanCell, btnTls, "setting/network/tls");
     BRLS_BIND(brls::BooleanCell, btnProxy, "setting/network/proxy");
     BRLS_BIND(brls::InputCell, btnProxyInput, "setting/network/input");

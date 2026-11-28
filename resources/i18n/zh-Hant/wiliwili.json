@@ -238,6 +238,14 @@
     "path": "影片目錄: {}",
     "empty": "沒有找到影片檔案\n請把影片放到: {}"
   },
+  "cookie": {
+    "header": "登入 Cookie",
+    "detail": "檢視 / 複製",
+    "not_login": "請先登入",
+    "copy": "複製 Cookie",
+    "copied": "Cookie 已複製",
+    "hint": "Cookie 是登入憑證，請勿分享給他人"
+  },
   "dynamic": {
     "detail": "動態詳情",
     "video": "影片",
@@ -307,6 +315,8 @@
       "success": "登入成功",
       "refresh": "重新整理個人資訊",
       "click": "點選登入",
+      "account": "賬號管理",
+      "switch": "切換賬號",
       "logout": "退出登入當前的賬號 (應用將會退出)",
       "scan": "掃描二維碼登錄",
       "loading": "加載二維碼中...",

@@ -2,12 +2,15 @@
 // Created by fang on 2022/8/22.
 //
 
+#include <algorithm>
 #include <pystring.h>
 #include <borealis/core/i18n.hpp>
 #include <borealis/core/application.hpp>
 #include <borealis/core/cache_helper.hpp>
 #include <borealis/views/applet_frame.hpp>
 #include <borealis/views/dialog.hpp>
+#include <borealis/views/label.hpp>
+#include <borealis/views/scrolling_frame.hpp>
 #include <borealis/views/cells/cell_bool.hpp>
 #include <borealis/views/cells/cell_detail.hpp>
 #include <borealis/views/cells/cell_input.hpp>
@@ -148,6 +151,23 @@ const std::string_view OPENSOURCE =
 #endif
     "\n";
 
+static std::string formatCookieHeader(const Cookie& cookies) {
+    std::string result;
+    for (const auto& [key, value] : cookies) {
+        if (!result.empty()) result += "; ";
+        result += key + "=" + value;
+    }
+    return result;
+}
+
+static std::string formatCookieLines(const Cookie& cookies) {
+    std::string result;
+    for (const auto& [key, value] : cookies) {
+        result += key + "=" + value + ";\n";
+    }
+    return result;
+}
+
 SettingActivity::SettingActivity() {
     brls::Logger::debug("SettingActivity: create");
     GA("open_setting")
@@ -195,6 +215,53 @@ void SettingActivity::onContentAvailable() {
     btnLocalVideo->setDetailText(LocalVideoActivity::getVideoDir());
     btnLocalVideo->registerClickAction([](...) -> bool {
         brls::Application::pushActivity(new LocalVideoActivity());
+        return true;
+    });
+
+    btnCookie->setDetailText("wiliwili/cookie/detail"_i18n);
+    btnCookie->registerClickAction([](...) -> bool {
+        if (!ProgramConfig::instance().hasLoginInfo()) {
+            brls::Application::notify("wiliwili/cookie/not_login"_i18n);
+            return true;
+        }
+
+        Cookie cookies     = ProgramConfig::instance().getCookie();
+        std::string header = formatCookieHeader(cookies);
+        std::string lines  = formatCookieLines(cookies);
+        float width        = std::min(900.0f, brls::Application::contentWidth - 40);
+        auto* scroll       = new brls::ScrollingFrame();
+        scroll->setWidth(width - 40);
+        scroll->setHeight(360);
+
+        auto* label = new brls::Label();
+        label->setWidth(width - 60);
+        label->setHeight(brls::View::AUTO);
+        label->setFontSize(14);
+        label->setText(lines);
+        scroll->addView(label);
+
+        auto* content = new brls::Box();
+        content->setAxis(brls::Axis::COLUMN);
+        content->setWidth(width);
+        content->setHeight(420);
+        content->addView(scroll);
+
+        auto* hint = new brls::Label();
+        hint->setWidth(width - 40);
+        hint->setHeight(24);
+        hint->setFontSize(12);
+        hint->setTextColor(brls::Application::getTheme()["font/grey"]);
+        hint->setText("wiliwili/cookie/hint"_i18n);
+        content->addView(hint);
+
+        auto* dialog = new brls::Dialog(content);
+        dialog->addButton("wiliwili/cookie/copy"_i18n, [header]() {
+            brls::Application::getPlatform()->pasteToClipboard(header);
+            brls::Application::notify("wiliwili/cookie/copied"_i18n);
+        });
+        dialog->addButton("hints/ok"_i18n, []() {
+        });
+        dialog->open();
         return true;
     });
 

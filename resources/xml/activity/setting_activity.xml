@@ -385,6 +385,10 @@
                                 id="tools/local_video"
                                 title="@i18n/wiliwili/local_video/header"/>
 
+                        <brls:DetailCell
+                                id="tools/cookie"
+                                title="@i18n/wiliwili/cookie/header"/>
+
                         <brls:RadioCell
                                 id="tools/config_dir"
                                 title="@i18n/wiliwili/setting/tools/others/config"/>

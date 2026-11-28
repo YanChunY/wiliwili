@@ -238,6 +238,14 @@
     "path": "Video folder: {}",
     "empty": "No video files found\nPut videos in: {}"
   },
+  "cookie": {
+    "header": "Login cookie",
+    "detail": "View / copy",
+    "not_login": "Please log in first",
+    "copy": "Copy cookie",
+    "copied": "Cookie copied",
+    "hint": "The cookie is a login credential. Do not share it."
+  },
   "dynamic": {
     "detail": "Activity detail",
     "video": "Video",
@@ -307,6 +315,8 @@
       "success": "Login success",
       "refresh": "Refresh",
       "click": "Click to login",
+      "account": "Account",
+      "switch": "Switch account",
       "logout": "Logout of the current account \n(the application will quit)",
       "scan": "Scan QR code to login",
       "loading": "Loading QR code...",

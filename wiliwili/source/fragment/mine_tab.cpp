@@ -18,7 +18,9 @@
 #include "fragment/dynamic_tab.hpp"
 #include "fragment/mine_later.hpp"
 
+#include "bilibili.h"
 #include "bilibili/result/mine_result.h"
+#include "bilibili/util/http.hpp"
 #include "utils/shortcut_helper.hpp"
 
 using namespace brls;
@@ -143,11 +145,24 @@ void MineTab::onUserNotLogin() {
 void MineTab::onUserInfo(const bilibili::UserResult& data) {
     boxGotoUserSpace->registerAction(
         "hints/ok"_i18n, BUTTON_A,
-        [](View*) -> bool {
-            auto dialog = new brls::Dialog("wiliwili/mine/login/logout"_i18n);
-            dialog->addButton("hints/back"_i18n, []() {
+        [this](View*) -> bool {
+            auto dialog = new brls::Dialog("wiliwili/mine/login/account"_i18n);
+            dialog->addButton("hints/cancel"_i18n, []() {});
+            dialog->addButton("wiliwili/mine/login/switch"_i18n, [this, dialog]() {
+                dialog->close([this]() {
+                    // Drop both the persisted cookie and the in-memory HTTP cookie.
+                    ProgramConfig::instance().setCookie({});
+                    BILI::cookies.clear();
+                    HTTP::COOKIES.clear();
+                    HTTP::HEADERS.erase("cookie");
+                    this->onUserNotLogin();
+
+                    auto* qrDialog = new brls::Dialog(MineQrLogin::create(this->loginCb));
+                    qrDialog->addButton("hints/cancel"_i18n, []() {});
+                    qrDialog->open();
+                });
             });
-            dialog->addButton("hints/ok"_i18n, []() {
+            dialog->addButton("wiliwili/mine/login/logout"_i18n, []() {
                 ProgramConfig::instance().setCookie({});
                 brls::Application::getPlatform()->exitToHomeMode(false);
                 Application::quit();

@@ -238,6 +238,14 @@
     "path": "Cartella video: {}",
     "empty": "Nessun video trovato\nMetti i video in: {}"
   },
+  "cookie": {
+    "header": "Cookie di accesso",
+    "detail": "Visualizza / copia",
+    "not_login": "Accedi prima",
+    "copy": "Copia cookie",
+    "copied": "Cookie copiato",
+    "hint": "Il cookie è una credenziale di accesso. Non condividerlo."
+  },
   "dynamic": {
     "detail": "Dettaglio attività",
     "video": "Video",
@@ -307,6 +315,8 @@
       "success": "Accesso riuscito",
       "refresh": "Aggiorna",
       "click": "Clicca qui per accedere",
+      "account": "Account",
+      "switch": "Cambia account",
       "logout": "Esci dall'account corrente \n(l'applicazione verrà chiusa)",
       "scan": "Scansiona il codice QR per accedere",
       "loading": "Caricamento codice QR...",
