@@ -152,7 +152,6 @@ void MineTab::onUserInfo(const bilibili::UserResult& data) {
                 dialog->close([this]() {
                     // Drop both the persisted cookie and the in-memory HTTP cookie.
                     ProgramConfig::instance().setCookie({});
-                    BILI::cookies.clear();
                     bilibili::HTTP::COOKIES = cpr::Cookies{false};
                     bilibili::HTTP::HEADERS.erase("cookie");
                     this->onUserNotLogin();
