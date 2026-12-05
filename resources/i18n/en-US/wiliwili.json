@@ -251,7 +251,9 @@
     "path": "List file: {}",
     "empty": "No live rooms found\nCheck: {}",
     "resolving": "Resolving live room...",
-    "failed": "Failed to resolve live room: {}"
+    "failed": "Failed to resolve live room: {}",
+    "refresh": "Refresh list",
+    "count": "{} live rooms"
   },
   "dynamic": {
     "detail": "Activity detail",

@@ -21,6 +21,7 @@
 #include <borealis/views/scrolling_frame.hpp>
 
 #include "activity/follow_live_activity.hpp"
+#include "activity/local_video_activity.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/config_helper.hpp"
 #include "view/button_close.hpp"
@@ -239,13 +240,7 @@ FollowLiveActivity::FollowLiveActivity() : alive(std::make_shared<std::atomic<bo
 
 FollowLiveActivity::~FollowLiveActivity() { alive->store(false); }
 
-std::string FollowLiveActivity::getListPath() {
-#if defined(_WIN32)
-    return "D:\\XZ\\关注列表.txt";
-#else
-    return ProgramConfig::instance().getConfigDir() + "/关注列表.txt";
-#endif
-}
+std::string FollowLiveActivity::getListPath() { return LocalVideoActivity::getVideoDir() + "/关注列表.txt"; }
 
 void FollowLiveActivity::onContentAvailable() {
     this->registerAction("hints/cancel"_i18n, brls::BUTTON_B, [](...) {
@@ -299,6 +294,15 @@ void FollowLiveActivity::reload() {
             rooms.push_back({url, name.empty() ? url : name, platformOf(url)});
         }
     }
+
+    auto* refresh = new brls::DetailCell();
+    refresh->setText("wiliwili/follow_live/refresh"_i18n);
+    refresh->setDetailText(fmt::format("wiliwili/follow_live/count"_i18n, rooms.size()));
+    refresh->registerClickAction([this](...) {
+        this->reload();
+        return true;
+    });
+    list->addView(refresh);
 
     if (rooms.empty()) {
         auto* hint = new brls::Label();

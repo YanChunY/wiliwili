@@ -251,7 +251,9 @@
     "path": "File elenco: {}",
     "empty": "Nessuna live trovata\nControlla: {}",
     "resolving": "Analisi live...",
-    "failed": "Analisi live non riuscita: {}"
+    "failed": "Analisi live non riuscita: {}",
+    "refresh": "Aggiorna elenco",
+    "count": "{} live"
   },
   "dynamic": {
     "detail": "Dettaglio attività",
