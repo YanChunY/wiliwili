@@ -31,7 +31,7 @@
 
             <Tab label=""
                  fontSize="18"
-                 focusDown="main/cast"
+                 focusDown="main/simple_live"
                  icon="@res/svg/ico-mine.svg"
                  iconActivate="@res/svg/ico-mine-activate.svg">
                 <MineTab/>
@@ -45,6 +45,26 @@
                 alignItems="center"
                 positionType="absolute"
                 positionBottom="20">
+            <CustomButton
+                id="main/simple_live"
+                focusable="true"
+                highlightCornerRadius="50"
+                cornerRadius="50"
+                marginBottom="10"
+                wireframe="false">
+                <brls:Box
+                        axis="column"
+                        alignItems="center">
+                    <SVGImage
+                            width="40"
+                            height="40"
+                            SVG="@res/svg/simple-live.svg"/>
+                    <brls:Label
+                            fontSize="9"
+                            text="Simple Live"/>
+                </brls:Box>
+            </CustomButton>
+
             <CustomButton
                 id="main/cast"
                 focusable="true"

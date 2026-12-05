@@ -14,7 +14,13 @@
     limitations under the License.
 */
 
+#include <string>
+
 #include <borealis/core/touch/tap_gesture.hpp>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "activity/main_activity.hpp"
 #include "activity/local_video_activity.hpp"
@@ -23,6 +29,50 @@
 #include "view/custom_button.hpp"
 #include "view/auto_tab_frame.hpp"
 #include "view/svg_image.hpp"
+
+static void openSimpleLive() {
+#ifdef _WIN32
+    const char* candidates[] = {
+        "D:\\simple\\simple_live_app.exe",
+        "simple_live_app.exe",
+        "simple_live\\simple_live_app.exe",
+        "..\\simple\\simple_live_app.exe",
+    };
+
+    std::string path;
+    for (const char* candidate : candidates) {
+        if (GetFileAttributesA(candidate) != INVALID_FILE_ATTRIBUTES) {
+            path = candidate;
+            break;
+        }
+    }
+
+    if (path.empty()) {
+        brls::Application::notify("Simple Live not found: D:\\simple\\simple_live_app.exe");
+        return;
+    }
+
+    std::string dir = path;
+    size_t slash    = dir.find_last_of("\\/");
+    if (slash != std::string::npos) dir.resize(slash);
+
+    STARTUPINFOA startupInfo{};
+    startupInfo.cb = sizeof(startupInfo);
+    PROCESS_INFORMATION processInfo{};
+
+    std::string commandLine = "\"" + path + "\"";
+    if (CreateProcessA(path.c_str(), commandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &startupInfo,
+                       &processInfo)) {
+        CloseHandle(processInfo.hThread);
+        CloseHandle(processInfo.hProcess);
+        brls::Application::notify("Simple Live launching...");
+    } else {
+        brls::Application::notify("Failed to launch Simple Live");
+    }
+#else
+    brls::Application::notify("Simple Live is only available on Windows");
+#endif
+}
 
 MainActivity::~MainActivity() { brls::Logger::debug("del MainActivity"); }
 
@@ -58,11 +108,21 @@ void MainActivity::onContentAvailable() {
         }
     });
 
-    this->castBtn->setCustomNavigation([this](brls::FocusDirection direction) {
+    this->simpleLiveBtn->setCustomNavigation([this](brls::FocusDirection direction) {
         if (direction == brls::FocusDirection::RIGHT) {
             return (brls::View*)this->tabFrame->getActiveTab();
         } else if (direction == brls::FocusDirection::UP) {
             return (brls::View*)this->tabFrame->getSidebar();
+        } else if (direction == brls::FocusDirection::DOWN) {
+            return (brls::View*)this->castBtn;
+        }
+        return (brls::View*)nullptr;
+    });
+    this->castBtn->setCustomNavigation([this](brls::FocusDirection direction) {
+        if (direction == brls::FocusDirection::RIGHT) {
+            return (brls::View*)this->tabFrame->getActiveTab();
+        } else if (direction == brls::FocusDirection::UP) {
+            return (brls::View*)this->simpleLiveBtn;
         } else if (direction == brls::FocusDirection::DOWN) {
             return (brls::View*)this->localBtn;
         }
@@ -127,6 +187,12 @@ void MainActivity::onContentAvailable() {
         }
     });
     this->inboxBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->inboxBtn));
+
+    this->simpleLiveBtn->registerClickAction([](...) -> bool {
+        openSimpleLive();
+        return true;
+    });
+    this->simpleLiveBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->simpleLiveBtn));
 
     this->castBtn->registerClickAction([](...) -> bool {
         Intent::openDLNA();

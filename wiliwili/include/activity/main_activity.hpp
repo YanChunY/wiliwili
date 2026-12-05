@@ -34,6 +34,7 @@ public:
 private:
     BRLS_BIND(CustomButton, settingBtn, "main/setting");
     BRLS_BIND(CustomButton, inboxBtn, "main/inbox");
+    BRLS_BIND(CustomButton, simpleLiveBtn, "main/simple_live");
     BRLS_BIND(CustomButton, castBtn, "main/cast");
     BRLS_BIND(CustomButton, localBtn, "main/local");
     BRLS_BIND(AutoTabFrame, tabFrame, "main/tabFrame");
