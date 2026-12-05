@@ -1,0 +1,324 @@
+//
+// Followed live rooms from a UTF-8 text list
+//
+
+#include <algorithm>
+#include <atomic>
+#include <cctype>
+#include <fstream>
+#include <regex>
+#include <thread>
+#include <vector>
+
+#include <cpr/cpr.h>
+#include <fmt/format.h>
+#include <nlohmann/json.hpp>
+#include <borealis/core/application.hpp>
+#include <borealis/core/i18n.hpp>
+#include <borealis/views/cells/cell_detail.hpp>
+#include <borealis/views/label.hpp>
+#include <borealis/views/scrolling_frame.hpp>
+
+#include "activity/follow_live_activity.hpp"
+#include "utils/activity_helper.hpp"
+#include "utils/config_helper.hpp"
+#include "view/button_close.hpp"
+#include "view/video_view.hpp"
+
+using namespace brls::literals;
+
+namespace {
+
+struct Room {
+    std::string url;
+    std::string name;
+    std::string platform;
+};
+
+static std::string trim(std::string value) {
+    while (!value.empty() && std::isspace((unsigned char)value.front())) value.erase(value.begin());
+    while (!value.empty() && std::isspace((unsigned char)value.back())) value.pop_back();
+    return value;
+}
+
+static std::string platformOf(const std::string& url) {
+    if (url.find("douyin") != std::string::npos) return "抖音";
+    if (url.find("huya") != std::string::npos) return "虎牙";
+    if (url.find("bilibili") != std::string::npos) return "B站";
+    return "直播";
+}
+
+static std::string jsonString(const std::string& text, const std::string& key) {
+    std::regex re("\"" + key + "\":\"([^\"]*)\"");
+    std::smatch match;
+    if (std::regex_search(text, match, re)) return match[1];
+    return "";
+}
+
+static void playLiveUrl(const std::string& url, const std::string& name) {
+    auto* container = new brls::Box();
+    container->setWidthPercentage(100);
+    container->setHeightPercentage(100);
+
+    auto* video = new VideoView();
+    video->setWidthPercentage(100);
+    video->setHeightPercentage(100);
+    video->setTitle(name);
+    video->setQuality("LIVE");
+    container->addView(video);
+
+    auto* activity = new brls::Activity(container);
+    activity->registerAction("hints/cancel"_i18n, brls::BUTTON_B, [video](...) {
+        video->stop();
+        brls::Application::popActivity();
+        return true;
+    });
+    video->registerCommonActions(activity);
+
+    brls::Application::pushActivity(activity);
+    brls::Application::giveFocus(video);
+    video->setUrl(url);
+    video->resume();
+    video->showOSD(true);
+}
+
+static cpr::Response get(const std::string& url, const cpr::Cookies& cookies = cpr::Cookies{false}) {
+    cpr::Session session;
+    session.SetUrl(cpr::Url{url});
+    session.SetHeader(cpr::Header{
+        {"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"},
+        {"Referer", "https://live.douyin.com/"},
+    });
+    session.SetRedirect(cpr::Redirect{true});
+    session.SetTimeout(cpr::Timeout{15000});
+    if (cookies.begin() != cookies.end()) session.SetCookies(cookies);
+    return session.Get();
+}
+
+static std::string resolveDouyin(const std::string& rawUrl, std::string& error) {
+    std::string url = rawUrl;
+    if (url.find("v.douyin.com") != std::string::npos) {
+        cpr::Response redirect = get(url);
+        if (redirect.status_code != 200) {
+            error = "抖音短链接解析失败";
+            return "";
+        }
+        url = redirect.url.str();
+    }
+
+    std::regex roomRe(R"(live\.douyin\.com/(\d+))");
+    std::smatch match;
+    if (!std::regex_search(url, match, roomRe)) {
+        error = "无法识别抖音直播间号";
+        return "";
+    }
+    std::string webRid = match[1];
+
+    cpr::Session session;
+    session.SetUrl(cpr::Url{"https://live.douyin.com/" + webRid});
+    session.SetHeader(cpr::Header{
+        {"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"},
+        {"Referer", "https://live.douyin.com/"},
+    });
+    session.SetRedirect(cpr::Redirect{true});
+    session.SetTimeout(cpr::Timeout{15000});
+    cpr::Response page = session.Get();
+    if (page.status_code != 200) {
+        error = "抖音直播间页面加载失败";
+        return "";
+    }
+
+    std::string api =
+        "https://live.douyin.com/webcast/room/web/enter/?aid=6383&app_name=douyin_web&live_id=1"
+        "&device_platform=web&language=zh-CN&enter_from=web_live&cookie_enabled=true"
+        "&screen_width=1920&screen_height=1080&browser_language=zh-CN&browser_platform=Win32"
+        "&browser_name=Mozilla&browser_version=5.0&web_rid=" +
+        webRid;
+    session.SetUrl(cpr::Url{api});
+    session.SetCookies(page.cookies);
+    cpr::Response response = session.Get();
+    if (response.status_code != 200) {
+        error = "抖音直播接口请求失败";
+        return "";
+    }
+
+    try {
+        nlohmann::json json = nlohmann::json::parse(response.text);
+        if (!json.contains("data") || !json["data"].contains("data") || !json["data"]["data"].is_array() ||
+            json["data"]["data"].empty()) {
+            error = "主播未开播或直播间不存在";
+            return "";
+        }
+        const auto& room = json["data"]["data"][0];
+        if (!room.contains("stream_url")) {
+            error = "主播未开播";
+            return "";
+        }
+        const auto& stream = room["stream_url"];
+        if (stream.contains("flv_pull_url") && stream["flv_pull_url"].is_object()) {
+            for (const char* key : {"FULL_HD1", "HD1", "SD1", "SD2"}) {
+                if (stream["flv_pull_url"].contains(key) && stream["flv_pull_url"][key].is_string()) {
+                    return stream["flv_pull_url"][key].get<std::string>();
+                }
+            }
+            for (auto it = stream["flv_pull_url"].begin(); it != stream["flv_pull_url"].end(); ++it) {
+                if (it.value().is_string()) return it.value().get<std::string>();
+            }
+        }
+        if (stream.contains("hls_pull_url") && stream["hls_pull_url"].is_object()) {
+            for (auto it = stream["hls_pull_url"].begin(); it != stream["hls_pull_url"].end(); ++it) {
+                if (it.value().is_string()) return it.value().get<std::string>();
+            }
+        }
+        error = "抖音直播流地址为空";
+    } catch (const std::exception& e) {
+        error = fmt::format("抖音解析失败: {}", e.what());
+    }
+    return "";
+}
+
+static std::string resolveHuya(const std::string& url, std::string& error) {
+    cpr::Response page = get(url);
+    if (page.status_code != 200) {
+        error = "虎牙页面加载失败";
+        return "";
+    }
+
+    std::string base   = jsonString(page.text, "sFlvUrl");
+    std::string name   = jsonString(page.text, "sStreamName");
+    std::string suffix = jsonString(page.text, "sFlvUrlSuffix");
+    std::string anti   = jsonString(page.text, "sFlvAntiCode");
+    if (base.empty() || name.empty() || suffix.empty() || anti.empty()) {
+        error = "虎牙直播流解析失败";
+        return "";
+    }
+
+    return base + "/" + name + "." + suffix + "?" + anti;
+}
+
+static void openRoom(const Room& room, const std::shared_ptr<std::atomic<bool>>& alive) {
+    if (room.url.find("bilibili.com") != std::string::npos) {
+        std::regex roomRe(R"(live\.bilibili\.com/(?:h5/)?(\d+))");
+        std::smatch match;
+        if (std::regex_search(room.url, match, roomRe)) {
+            Intent::openLive(std::stoi(match[1]), room.name);
+            return;
+        }
+    }
+
+    brls::Application::notify("wiliwili/follow_live/resolving"_i18n);
+    std::thread([room, alive]() {
+        std::string error;
+        std::string stream;
+        if (room.url.find("douyin") != std::string::npos) {
+            stream = resolveDouyin(room.url, error);
+        } else if (room.url.find("huya") != std::string::npos) {
+            stream = resolveHuya(room.url, error);
+        } else if (room.url.find(".flv") != std::string::npos || room.url.find(".m3u8") != std::string::npos) {
+            stream = room.url;
+        } else {
+            error = "暂不支持该直播平台";
+        }
+
+        if (!alive->load()) return;
+        brls::sync([room, stream, error, alive]() {
+            if (!alive->load()) return;
+            if (stream.empty()) {
+                brls::Application::notify(fmt::format("{}: {}", "wiliwili/follow_live/failed"_i18n, error));
+            } else {
+                playLiveUrl(stream, room.name);
+            }
+        });
+    }).detach();
+}
+
+}  // namespace
+
+FollowLiveActivity::FollowLiveActivity() : alive(std::make_shared<std::atomic<bool>>(true)) {}
+
+FollowLiveActivity::~FollowLiveActivity() { alive->store(false); }
+
+std::string FollowLiveActivity::getListPath() {
+#if defined(_WIN32)
+    return "D:\\XZ\\关注列表.txt";
+#else
+    return ProgramConfig::instance().getConfigDir() + "/关注列表.txt";
+#endif
+}
+
+void FollowLiveActivity::onContentAvailable() {
+    this->registerAction("hints/cancel"_i18n, brls::BUTTON_B, [](...) {
+        brls::Application::popActivity();
+        return true;
+    });
+    this->registerAction("wiliwili/home/common/refresh"_i18n, brls::BUTTON_X, [this](...) {
+        this->reload();
+        return true;
+    });
+
+    closebtn->registerClickAction([](...) {
+        brls::Application::popActivity();
+        return true;
+    });
+
+    pathLabel->setText(fmt::format("{}: {}", "wiliwili/follow_live/path"_i18n, getListPath()));
+    reload();
+}
+
+void FollowLiveActivity::reload() {
+    while (!list->getChildren().empty()) {
+        list->removeView(list->getChildren().back());
+    }
+
+    std::vector<Room> rooms;
+    std::ifstream file(getListPath());
+    if (file) {
+        std::string line;
+        bool first = true;
+        while (std::getline(file, line)) {
+            if (first) {
+                line  = line.substr(line.find_first_not_of("\xEF\xBB\xBF") == 0 ? 3 : 0);
+                first = false;
+            }
+            line = trim(line);
+            if (line.empty() || line[0] == '#') continue;
+
+            size_t comma    = line.find(',');
+            std::string url = trim(line.substr(0, comma));
+            size_t space    = url.find_first_of(" \t");
+            if (space != std::string::npos) url.resize(space);
+            std::string name;
+            if (comma != std::string::npos) {
+                name                     = trim(line.substr(comma + 1));
+                const std::string prefix = "主播:";
+                if (name.rfind(prefix, 0) == 0) name = trim(name.substr(prefix.size()));
+                if (name.rfind("主播：", 0) == 0) name = trim(name.substr(7));
+            }
+            if (url.empty()) continue;
+            rooms.push_back({url, name.empty() ? url : name, platformOf(url)});
+        }
+    }
+
+    if (rooms.empty()) {
+        auto* hint = new brls::Label();
+        hint->setWidthPercentage(100);
+        hint->setHeight(120);
+        hint->setFontSize(18);
+        hint->setTextColor(brls::Application::getTheme()["font/grey"]);
+        hint->setText(fmt::format("wiliwili/follow_live/empty"_i18n, getListPath()));
+        list->addView(hint);
+        return;
+    }
+
+    for (const Room& room : rooms) {
+        auto* cell = new brls::DetailCell();
+        cell->setText(room.name);
+        cell->setDetailText(room.platform);
+        auto aliveCopy = this->alive;
+        cell->registerClickAction([room, aliveCopy](...) {
+            openRoom(room, aliveCopy);
+            return true;
+        });
+        list->addView(cell);
+    }
+}

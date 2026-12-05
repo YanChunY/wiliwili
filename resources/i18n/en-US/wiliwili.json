@@ -246,6 +246,13 @@
     "copied": "Cookie copied",
     "hint": "The cookie is a login credential. Do not share it."
   },
+  "follow_live": {
+    "header": "Followed live",
+    "path": "List file: {}",
+    "empty": "No live rooms found\nCheck: {}",
+    "resolving": "Resolving live room...",
+    "failed": "Failed to resolve live room: {}"
+  },
   "dynamic": {
     "detail": "Activity detail",
     "video": "Video",

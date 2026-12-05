@@ -31,7 +31,7 @@
 
             <Tab label=""
                  fontSize="18"
-                 focusDown="main/simple_live"
+                 focusDown="main/follow_live"
                  icon="@res/svg/ico-mine.svg"
                  iconActivate="@res/svg/ico-mine-activate.svg">
                 <MineTab/>
@@ -46,7 +46,7 @@
                 positionType="absolute"
                 positionBottom="20">
             <CustomButton
-                id="main/simple_live"
+                id="main/follow_live"
                 focusable="true"
                 highlightCornerRadius="50"
                 cornerRadius="50"
@@ -58,10 +58,10 @@
                     <SVGImage
                             width="40"
                             height="40"
-                            SVG="@res/svg/simple-live.svg"/>
+                            SVG="@res/svg/follow-live.svg"/>
                     <brls:Label
                             fontSize="9"
-                            text="Simple Live"/>
+                            text="@i18n/wiliwili/follow_live/header"/>
                 </brls:Box>
             </CustomButton>
 

@@ -246,6 +246,13 @@
     "copied": "Cookie copiato",
     "hint": "Il cookie è una credenziale di accesso. Non condividerlo."
   },
+  "follow_live": {
+    "header": "Live seguiti",
+    "path": "File elenco: {}",
+    "empty": "Nessuna live trovata\nControlla: {}",
+    "resolving": "Analisi live...",
+    "failed": "Analisi live non riuscita: {}"
+  },
   "dynamic": {
     "detail": "Dettaglio attività",
     "video": "Video",

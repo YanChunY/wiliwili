@@ -246,6 +246,13 @@
     "copied": "Cookie 已複製",
     "hint": "Cookie 是登入憑證，請勿分享給他人"
   },
+  "follow_live": {
+    "header": "關注直播",
+    "path": "列表檔案: {}",
+    "empty": "沒有找到直播間\n請檢查檔案: {}",
+    "resolving": "正在解析直播間...",
+    "failed": "直播間解析失敗: {}"
+  },
   "dynamic": {
     "detail": "動態詳情",
     "video": "影片",
