@@ -15,6 +15,7 @@
 #include <nlohmann/json.hpp>
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
+#include <borealis/core/thread.hpp>
 #include <borealis/views/cells/cell_detail.hpp>
 #include <borealis/views/label.hpp>
 #include <borealis/views/scrolling_frame.hpp>
